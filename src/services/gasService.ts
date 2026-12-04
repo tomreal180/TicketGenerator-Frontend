@@ -133,6 +133,17 @@ export class GasService {
     return await res.json();
   }
 
+  private normalizeAttendee(raw: any): Attendee {
+    return {
+      ...raw,
+      dob: this.normalizeDate(raw?.dob || ''),
+      amountOfTicket: Number(raw?.amountOfTicket) || 1,
+      childCount: Number(raw?.childCount) || 0,
+      language: raw?.language || '',
+      ticketType: raw?.ticketType || 'Vé thường',
+    };
+  }
+
   /**
    * Fetch all attendees list from Google Apps Script via HTTP POST
    */
@@ -147,10 +158,7 @@ export class GasService {
       });
 
       if (json.success && Array.isArray(json.data)) {
-        this.cachedAttendees = json.data.map((a) => ({
-          ...a,
-          dob: this.normalizeDate(a.dob),
-        }));
+        this.cachedAttendees = json.data.map((a) => this.normalizeAttendee(a));
         this.saveLocalCache();
         return this.cachedAttendees;
       } else {
@@ -192,14 +200,14 @@ export class GasService {
         };
       }
 
-      const attendee = json.data?.attendee;
-      if (!attendee) {
+      const attendeeRaw = json.data?.attendee;
+      if (!attendeeRaw) {
         return {
           status: 'not_found',
           message: 'Không tìm thấy thông tin người tham gia.',
         };
       }
-      attendee.dob = this.normalizeDate(attendee.dob);
+      const attendee = this.normalizeAttendee(attendeeRaw);
 
       // Update local cache
       const index = this.cachedAttendees.findIndex((a) => a.ticketCode === attendee.ticketCode || a.id === attendee.id);
@@ -273,10 +281,7 @@ export class GasService {
         };
       }
 
-      const tickets: Attendee[] = json.data.map((t) => ({
-        ...t,
-        dob: this.normalizeDate(t.dob),
-      }));
+      const tickets: Attendee[] = json.data.map((t) => this.normalizeAttendee(t));
 
       // Cập nhật vào cache
       tickets.forEach((ticket) => {
@@ -331,8 +336,7 @@ export class GasService {
         };
       }
 
-      const attendee = json.data.attendee;
-      attendee.dob = this.normalizeDate(attendee.dob);
+      const attendee = this.normalizeAttendee(json.data.attendee);
 
       // Cập nhật cache
       const index = this.cachedAttendees.findIndex((a) => a.ticketCode === attendee.ticketCode || a.id === attendee.id);
@@ -400,10 +404,7 @@ export class GasService {
 
       // Trường hợp có nhiều vé
       if (json.multipleTickets && Array.isArray(json.data)) {
-        const tickets: Attendee[] = json.data.map((t: Attendee) => ({
-          ...t,
-          dob: this.normalizeDate(t.dob),
-        }));
+        const tickets: Attendee[] = json.data.map((t: Attendee) => this.normalizeAttendee(t));
         return {
           status: 'idle',
           message: json.message || `Tìm thấy ${tickets.length} vé. Vui lòng chọn vé cần check-in.`,
@@ -412,14 +413,14 @@ export class GasService {
         };
       }
 
-      const attendee = json.data?.attendee;
-      if (!attendee) {
+      const attendeeRaw = json.data?.attendee;
+      if (!attendeeRaw) {
         return {
           status: 'not_found',
           message: 'Không tìm thấy thông tin vé.',
         };
       }
-      attendee.dob = this.normalizeDate(attendee.dob);
+      const attendee = this.normalizeAttendee(attendeeRaw);
       const index = this.cachedAttendees.findIndex((a) => a.id === attendee.id || a.email.toLowerCase() === cleanEmail);
       if (index !== -1) {
         this.cachedAttendees[index] = attendee;

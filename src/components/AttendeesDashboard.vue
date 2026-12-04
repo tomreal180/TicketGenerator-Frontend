@@ -28,6 +28,12 @@ const searchQuery = ref('');
 const statusFilter = ref<'all' | 'checked_in' | 'pending'>('all');
 const ticketTypeFilter = ref<string>('all');
 
+// Helper nhận diện Khách mời
+const isGuestTicket = (type?: string) => {
+  const t = (type || '').toLowerCase();
+  return t.includes('khách mời') || t.includes('khach moi') || t.includes('guest') || t.includes('gast') || t.includes('vip');
+};
+
 // Stats Calculation
 const stats = computed(() => {
   const total = props.attendees.length;
@@ -35,13 +41,27 @@ const stats = computed(() => {
   const pending = total - checkedIn;
   const percent = total > 0 ? Math.round((checkedIn / total) * 100) : 0;
   
-  const totalTickets = props.attendees.reduce((sum, a) => sum + (Number(a.amountOfTicket) || 1), 0);
-  const checkedInTickets = props.attendees.filter((a) => a.isCheckedIn).reduce((sum, a) => sum + (Number(a.amountOfTicket) || 1), 0);
-  
-  const vipTotal = props.attendees.filter((a) => a.ticketType === 'VIP').length;
-  const vipCheckedIn = props.attendees.filter((a) => a.ticketType === 'VIP' && a.isCheckedIn).length;
+  const totalAdults = props.attendees.reduce((sum, a) => sum + (Number(a.amountOfTicket) || 1), 0);
+  const checkedInAdults = props.attendees.filter((a) => a.isCheckedIn).reduce((sum, a) => sum + (Number(a.amountOfTicket) || 1), 0);
 
-  return { total, checkedIn, pending, percent, vipTotal, vipCheckedIn, totalTickets, checkedInTickets };
+  const totalChildren = props.attendees.reduce((sum, a) => sum + (Number(a.childCount) || 0), 0);
+  const checkedInChildren = props.attendees.filter((a) => a.isCheckedIn).reduce((sum, a) => sum + (Number(a.childCount) || 0), 0);
+  
+  const guestTotal = props.attendees.filter((a) => isGuestTicket(a.ticketType)).length;
+  const guestCheckedIn = props.attendees.filter((a) => isGuestTicket(a.ticketType) && a.isCheckedIn).length;
+
+  return { 
+    total, 
+    checkedIn, 
+    pending, 
+    percent, 
+    guestTotal, 
+    guestCheckedIn, 
+    totalAdults, 
+    checkedInAdults,
+    totalChildren,
+    checkedInChildren
+  };
 });
 
 // Filtered List
@@ -51,8 +71,11 @@ const filteredAttendees = computed(() => {
     if (statusFilter.value === 'checked_in' && !a.isCheckedIn) return false;
     if (statusFilter.value === 'pending' && a.isCheckedIn) return false;
 
-    // Type filter
-    if (ticketTypeFilter.value !== 'all' && a.ticketType !== ticketTypeFilter.value) {
+    // Type filter (2 loại: Vé thường & Khách mời)
+    if (ticketTypeFilter.value === 'guest' && !isGuestTicket(a.ticketType)) {
+      return false;
+    }
+    if (ticketTypeFilter.value === 'normal' && isGuestTicket(a.ticketType)) {
       return false;
     }
 
@@ -71,30 +94,24 @@ const filteredAttendees = computed(() => {
 });
 
 const getTicketTypeBadgeClass = (type: TicketType) => {
-  switch (type) {
-    case 'VIP':
-      return 'bg-amber-100 text-amber-900 border-amber-300 font-bold';
-    case 'Student':
-      return 'bg-blue-100 text-blue-800 border-blue-300';
-    case 'Child':
-      return 'bg-purple-100 text-purple-800 border-purple-300';
-    case 'Organizer':
-      return 'bg-red-100 text-red-800 border-red-300 font-bold';
-    default:
-      return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if (isGuestTicket(type)) {
+    return 'bg-amber-100 text-amber-900 border-amber-400 font-bold';
   }
+  return 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold';
 };
 
 // Export to CSV
 const exportToCSV = () => {
-  const headers = ['Mã Vé', 'Họ Và Tên (Name)', 'Ngày Sinh (DOB)', 'Email', 'Số Lượng Vé (AMOUNTOFTICKET)', 'Loại Vé (TypeofTicket)', 'Ghi Chú (Note)', 'Đã Check-in', 'Thời Gian Check-in', 'Người Soát'];
+  const headers = ['Mã Vé', 'Họ Và Tên', 'Ngày Sinh', 'Email', 'Số Người Lớn', 'Số Trẻ Em', 'Loại Vé', 'Ngôn Ngữ', 'Ghi Chú', 'Đã Check-in', 'Thời Gian Check-in', 'Người Soát'];
   const rows = filteredAttendees.value.map((a) => [
     `"${a.ticketCode}"`,
     `"${a.fullName}"`,
     `"${a.dob}"`,
     `"${a.email}"`,
     `"${a.amountOfTicket || 1}"`,
+    `"${a.childCount || 0}"`,
     `"${a.ticketType}"`,
+    `"${a.language || ''}"`,
     `"${a.notes || ''}"`,
     `"${a.isCheckedIn ? 'ĐÃ CHECK-IN' : 'CHƯA'}"`,
     `"${a.checkInTime || ''}"`,
@@ -120,13 +137,15 @@ const exportToCSV = () => {
       <!-- Total Card -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Tổng vé đăng ký</span>
+          <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Tổng mã vé</span>
           <div class="w-8 h-8 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center">
             <Users class="w-4 h-4" />
           </div>
         </div>
         <div class="mt-2 text-2xl sm:text-3xl font-black text-stone-900">{{ stats.total }}</div>
-        <p class="text-[11px] text-stone-400 mt-1">Từ dữ liệu Google Sheets</p>
+        <p class="text-[11px] text-stone-500 mt-1">
+          {{ stats.totalAdults }} người lớn • {{ stats.totalChildren }} trẻ em
+        </p>
       </div>
 
       <!-- Checked-in Card -->
@@ -144,8 +163,11 @@ const exportToCSV = () => {
             {{ stats.percent }}%
           </span>
         </div>
+        <p class="text-[11px] text-emerald-700/80 mt-1">
+          {{ stats.checkedInAdults }} người lớn • {{ stats.checkedInChildren }} trẻ em
+        </p>
         <!-- Mini Progress bar -->
-        <div class="w-full bg-stone-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+        <div class="w-full bg-stone-100 h-1.5 rounded-full mt-2 overflow-hidden">
           <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" :style="{ width: `${stats.percent}%` }"></div>
         </div>
       </div>
@@ -162,16 +184,16 @@ const exportToCSV = () => {
         <p class="text-[11px] text-stone-400 mt-1">Đang chờ tại cửa</p>
       </div>
 
-      <!-- VIP Card -->
+      <!-- Guest Card -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-800 uppercase tracking-wider">Khách VIP</span>
+          <span class="text-xs font-bold text-amber-800 uppercase tracking-wider">Khách mời</span>
           <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
             <Tag class="w-4 h-4" />
           </div>
         </div>
         <div class="mt-2 text-2xl sm:text-3xl font-black text-amber-900">
-          {{ stats.vipCheckedIn }} <span class="text-sm font-semibold text-amber-600">/ {{ stats.vipTotal }}</span>
+          {{ stats.guestCheckedIn }} <span class="text-sm font-semibold text-amber-600">/ {{ stats.guestTotal }}</span>
         </div>
         <p class="text-[11px] text-amber-700 mt-1">Đã có mặt tại hội trường</p>
       </div>
@@ -256,11 +278,8 @@ const exportToCSV = () => {
             class="bg-stone-50 border border-stone-300 text-stone-800 rounded-lg px-2.5 py-1.5 text-xs font-medium outline-none focus:ring-1 focus:ring-red-500"
           >
             <option value="all">Tất cả loại vé</option>
-            <option value="VIP">Vé VIP</option>
-            <option value="Student">Vé Sinh viên</option>
-            <option value="Standard">Vé Tiêu chuẩn</option>
-            <option value="Child">Vé Trẻ em</option>
-            <option value="Organizer">Ban Tổ Chức</option>
+            <option value="normal">Vé thường</option>
+            <option value="guest">Khách mời</option>
           </select>
         </div>
       </div>
@@ -275,8 +294,8 @@ const exportToCSV = () => {
               <th class="py-3.5 px-4">Mã Vé</th>
               <th class="py-3.5 px-4">Người tham gia</th>
               <th class="py-3.5 px-4">Email</th>
-              <th class="py-3.5 px-4 text-center">SL Vé</th>
-              <th class="py-3.5 px-4">Hạng Vé</th>
+              <th class="py-3.5 px-4 text-center">Người lớn / Trẻ em</th>
+              <th class="py-3.5 px-4">Loại Vé</th>
               <th class="py-3.5 px-4">Ghi chú</th>
               <th class="py-3.5 px-4">Trạng thái</th>
               <th class="py-3.5 px-4">Thời gian vào</th>
@@ -310,11 +329,21 @@ const exportToCSV = () => {
                 </div>
               </td>
 
-              <!-- Amount of Tickets -->
+              <!-- Amount of Adults & Children -->
               <td class="py-3.5 px-4 text-center">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                  {{ attendee.amountOfTicket || 1 }} vé
-                </span>
+                <div class="flex flex-col items-center gap-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                    {{ attendee.amountOfTicket || 1 }} Người lớn
+                  </span>
+                  <span 
+                    :class="(attendee.childCount || 0) > 0 
+                      ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold' 
+                      : 'bg-stone-50 text-stone-400 border-stone-200'"
+                    class="inline-block px-2 py-0.5 rounded-full text-[11px] border"
+                  >
+                    {{ attendee.childCount || 0 }} Trẻ em
+                  </span>
+                </div>
               </td>
 
               <!-- Ticket Type -->
@@ -323,7 +352,7 @@ const exportToCSV = () => {
                   :class="getTicketTypeBadgeClass(attendee.ticketType)"
                   class="px-2.5 py-1 rounded-full text-[11px] border shadow-xs inline-block"
                 >
-                  Vé {{ attendee.ticketType }}
+                  {{ attendee.ticketType }}
                 </span>
               </td>
 
@@ -385,10 +414,18 @@ const exportToCSV = () => {
       >
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="flex items-center gap-1.5 font-mono text-xs">
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
               <span class="font-bold text-stone-500">#{{ attendee.ticketCode }}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-900 font-bold border border-amber-200">
-                {{ attendee.amountOfTicket || 1 }} vé
+                {{ attendee.amountOfTicket || 1 }} NL
+              </span>
+              <span 
+                :class="(attendee.childCount || 0) > 0 
+                  ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold' 
+                  : 'bg-stone-100 text-stone-500 border-stone-200'"
+                class="px-1.5 py-0.5 rounded text-[10px] border"
+              >
+                {{ attendee.childCount || 0 }} TE
               </span>
             </div>
             <h3 class="font-extrabold text-stone-900 text-base mt-0.5">{{ attendee.fullName }}</h3>

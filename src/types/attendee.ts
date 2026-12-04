@@ -1,6 +1,6 @@
 export type CheckinStatus = 'success' | 'already_checked_in' | 'not_found' | 'invalid' | 'idle' | 'loading';
 
-export type TicketType = 'VIP' | 'Standard' | 'Student' | 'Child' | 'Organizer' | 'Guest' | string;
+export type TicketType = 'Vé thường' | 'Khách mời' | 'Normal' | 'Guest' | string;
 
 export interface Attendee {
   id: string; // Ticket code or unique ID
@@ -8,8 +8,10 @@ export interface Attendee {
   fullName: string;
   dob: string; // YYYY-MM-DD or DD/MM/YYYY
   email: string;
-  amountOfTicket: number; // AMOUNTOFTICKET: Số lượng vé đăng ký
-  ticketType: TicketType; // TypeofTicket
+  amountOfTicket: number; // AMOUNT_COL: Số lượng người lớn
+  childCount: number; // CHILD_COL: Số lượng trẻ em đi cùng
+  language?: string; // LANGUAGE_COL: Ngôn ngữ đăng ký
+  ticketType: TicketType; // TOT_COL: Vé thường / Khách mời
   notes?: string; // Note
   isPaid?: boolean; // PAY_COL: Trạng thái thanh toán
   isEmailSent?: boolean; // SENTEMAIL_COL: Trạng thái đã gửi email

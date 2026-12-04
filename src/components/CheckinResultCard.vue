@@ -9,7 +9,9 @@ import {
   Tag, 
   QrCode,
   FileText,
-  Ticket
+  Users,
+  Baby,
+  XCircle
 } from 'lucide-vue-next';
 import { CheckinResult } from '../types/attendee';
 
@@ -21,19 +23,16 @@ const emit = defineEmits<{
   (e: 'clear'): void;
 }>();
 
+const isGuestTicket = (type?: string) => {
+  const t = (type || '').toLowerCase();
+  return t.includes('khách mời') || t.includes('khach moi') || t.includes('guest') || t.includes('gast') || t.includes('vip');
+};
+
 const getTicketTypeBadgeClass = (type?: string) => {
-  switch (type) {
-    case 'VIP':
-      return 'bg-amber-100 text-amber-900 border-amber-300 font-bold';
-    case 'Student':
-      return 'bg-blue-100 text-blue-800 border-blue-300';
-    case 'Child':
-      return 'bg-purple-100 text-purple-800 border-purple-300';
-    case 'Organizer':
-      return 'bg-red-100 text-red-800 border-red-300 font-bold';
-    default:
-      return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if (isGuestTicket(type)) {
+    return 'bg-amber-100 text-amber-900 border-amber-400 font-bold';
   }
+  return 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold';
 };
 </script>
 
@@ -101,22 +100,57 @@ const getTicketTypeBadgeClass = (type?: string) => {
           <div class="flex flex-wrap items-center gap-2">
             <span 
               :class="getTicketTypeBadgeClass(result.attendee.ticketType)"
-              class="px-3 py-1 rounded-full text-xs border font-medium uppercase tracking-wide flex items-center gap-1 shadow-sm"
+              class="px-3 py-1 rounded-full text-xs border uppercase tracking-wide flex items-center gap-1 shadow-sm"
             >
               <Tag class="w-3 h-3" />
-              Vé {{ result.attendee.ticketType }}
+              {{ result.attendee.ticketType }}
             </span>
             <span class="px-2.5 py-1 rounded-full text-xs bg-stone-100 text-stone-700 font-mono font-semibold">
               #{{ result.attendee.ticketCode }}
             </span>
             <span class="px-2.5 py-1 rounded-full text-xs bg-amber-50 text-amber-900 border border-amber-200 font-bold">
-              {{ result.attendee.amountOfTicket || 1 }} Vé
+              {{ result.attendee.amountOfTicket || 1 }} Người lớn
+            </span>
+            <span 
+              :class="(result.attendee.childCount || 0) > 0 
+                ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold' 
+                : 'bg-stone-100 text-stone-500 border-stone-200 font-medium'"
+              class="px-2.5 py-1 rounded-full text-xs border"
+            >
+              {{ result.attendee.childCount || 0 }} Trẻ em
             </span>
           </div>
         </div>
 
         <!-- Info Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4 text-xs sm:text-sm">
+
+          <!-- Adults Count (Người lớn) -->
+          <div class="flex items-center gap-2.5 text-stone-600 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+            <Users class="w-4 h-4 text-amber-700 shrink-0" />
+            <div>
+              <span class="text-[11px] text-amber-800/80 block font-medium">Số lượng người lớn</span>
+              <span class="font-extrabold text-amber-950 text-base">{{ result.attendee.amountOfTicket || 1 }} người lớn</span>
+            </div>
+          </div>
+
+          <!-- Children Count (Trẻ em đi cùng) -->
+          <div 
+            :class="(result.attendee.childCount || 0) > 0 
+              ? 'bg-purple-50 border-purple-200' 
+              : 'bg-stone-50 border-stone-100'"
+            class="flex items-center gap-2.5 text-stone-600 p-3 rounded-xl border"
+          >
+            <Baby :class="(result.attendee.childCount || 0) > 0 ? 'text-purple-700' : 'text-stone-400'" class="w-4 h-4 shrink-0" />
+            <div>
+              <span :class="(result.attendee.childCount || 0) > 0 ? 'text-purple-800/80' : 'text-stone-400'" class="text-[11px] block font-medium">
+                Số lượng trẻ em đi cùng
+              </span>
+              <span :class="(result.attendee.childCount || 0) > 0 ? 'text-purple-950 font-extrabold text-base' : 'text-stone-700 font-bold text-sm'">
+                {{ result.attendee.childCount || 0 }} trẻ em
+              </span>
+            </div>
+          </div>
 
           <!-- Email -->
           <div class="flex items-center gap-2 text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
@@ -136,17 +170,8 @@ const getTicketTypeBadgeClass = (type?: string) => {
             </div>
           </div>
 
-          <!-- Amount of Tickets -->
-          <div class="flex items-center gap-2 text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
-            <Ticket class="w-4 h-4 text-amber-600 shrink-0" />
-            <div>
-              <span class="text-[11px] text-stone-400 block">Số lượng vé đăng ký</span>
-              <span class="font-bold text-amber-950 text-sm">{{ result.attendee.amountOfTicket || 1 }} vé</span>
-            </div>
-          </div>
-
           <!-- Check-in Time -->
-          <div class="flex items-center gap-2 text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
+          <div class="sm:col-span-2 flex items-center gap-2 text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
             <Clock class="w-4 h-4 text-stone-400 shrink-0" />
             <div>
               <span class="text-[11px] text-stone-400 block">Thời gian vào cửa</span>
@@ -214,15 +239,23 @@ const getTicketTypeBadgeClass = (type?: string) => {
             <span class="text-xs text-stone-400 uppercase font-semibold">Khách tham gia</span>
             <h2 class="text-lg font-bold text-stone-800">{{ result.attendee.fullName }}</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <span :class="getTicketTypeBadgeClass(result.attendee.ticketType)" class="px-2.5 py-0.5 rounded-full text-xs border font-medium">
-              Vé {{ result.attendee.ticketType }}
+          <div class="flex flex-wrap items-center gap-2">
+            <span :class="getTicketTypeBadgeClass(result.attendee.ticketType)" class="px-2.5 py-0.5 rounded-full text-xs border">
+              {{ result.attendee.ticketType }}
             </span>
             <span class="font-mono text-xs bg-stone-100 px-2 py-0.5 rounded text-stone-700">
               #{{ result.attendee.ticketCode }}
             </span>
             <span class="text-xs bg-amber-100 text-amber-900 border border-amber-300 font-bold px-2 py-0.5 rounded">
-              {{ result.attendee.amountOfTicket || 1 }} vé
+              {{ result.attendee.amountOfTicket || 1 }} Người lớn
+            </span>
+            <span 
+              :class="(result.attendee.childCount || 0) > 0 
+                ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold' 
+                : 'bg-stone-100 text-stone-500 border-stone-200'"
+              class="text-xs border px-2 py-0.5 rounded"
+            >
+              {{ result.attendee.childCount || 0 }} Trẻ em
             </span>
           </div>
         </div>

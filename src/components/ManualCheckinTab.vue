@@ -122,19 +122,16 @@ const appendDomain = (domain: string) => {
   }
 };
 
+const isGuestTicket = (type?: string) => {
+  const t = (type || '').toLowerCase();
+  return t.includes('khách mời') || t.includes('khach moi') || t.includes('guest') || t.includes('gast') || t.includes('vip');
+};
+
 const getTicketTypeBadgeClass = (type?: string) => {
-  switch (type) {
-    case 'VIP':
-      return 'bg-amber-100 text-amber-900 border-amber-300 font-bold';
-    case 'Student':
-      return 'bg-blue-100 text-blue-800 border-blue-300';
-    case 'Child':
-      return 'bg-purple-100 text-purple-800 border-purple-300';
-    case 'Organizer':
-      return 'bg-red-100 text-red-800 border-red-300 font-bold';
-    default:
-      return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if (isGuestTicket(type)) {
+    return 'bg-amber-100 text-amber-900 border-amber-400 font-bold';
   }
+  return 'bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold';
 };
 </script>
 
@@ -342,7 +339,7 @@ const getTicketTypeBadgeClass = (type?: string) => {
               </span>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span 
                 :class="getTicketTypeBadgeClass(ticket.ticketType)"
                 class="px-2.5 py-0.5 rounded-full text-xs border font-bold uppercase tracking-wider flex items-center gap-1"
@@ -351,7 +348,15 @@ const getTicketTypeBadgeClass = (type?: string) => {
                 {{ ticket.ticketType }}
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                {{ ticket.amountOfTicket || 1 }} Vé
+                {{ ticket.amountOfTicket || 1 }} Người lớn
+              </span>
+              <span 
+                :class="(ticket.childCount || 0) > 0 
+                  ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold' 
+                  : 'bg-stone-100 text-stone-500 border-stone-200'"
+                class="px-2.5 py-0.5 rounded-full text-xs border"
+              >
+                {{ ticket.childCount || 0 }} Trẻ em
               </span>
             </div>
           </div>
@@ -361,6 +366,16 @@ const getTicketTypeBadgeClass = (type?: string) => {
             <div class="flex items-center gap-2">
               <span class="text-stone-400">Người đăng ký:</span>
               <span class="font-bold text-stone-800">{{ ticket.fullName }}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-stone-400">Số lượng khách:</span>
+              <span class="font-bold text-stone-800">
+                {{ ticket.amountOfTicket || 1 }} người lớn
+                <span :class="(ticket.childCount || 0) > 0 ? 'text-purple-700' : 'text-stone-400 font-normal'">
+                  • {{ ticket.childCount || 0 }} trẻ em
+                </span>
+              </span>
             </div>
 
             <div class="flex items-center gap-2">
