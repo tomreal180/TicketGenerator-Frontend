@@ -15,7 +15,7 @@ import { Attendee, CheckinResult, GasApiResponse, SearchTicketsResponse } from '
  * 5. Ai có quyền truy cập: Bất kỳ ai (Who has access: Anyone)
  * 6. Copy URL (có dạng https://script.google.com/macros/s/.../exec) và dán vào đây:
  */
-export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyMxpCgQqxj36K8B5B214RokWOCmHNmjFPAKArlY6Q01ewpw1hl6tLTZ6OZfxfcEdCo/exec';
+export const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby6IqYZ-qeOYOrndVOMOd6hGVoRY0AUH9tu3vUqhC3bnkKOjEbRxTiNdxjvYr6FwAfpHQ/exec';
 
 const STORAGE_KEY_ATTENDEES = 'tet_karlsruhe_attendees_cache';
 const STORAGE_KEY_VERIFIER = 'tet_karlsruhe_verifier_name';
