@@ -34,7 +34,7 @@ const handleClearCache = () => {
 
 const handleSave = () => {
   emit('save', {
-    verifierName: verifierName.value.trim() || 'Cổng Soát Vé 1',
+    verifierName: verifierName.value.trim() || 'Cổng Soát Vé Chính',
   });
   emit('close');
 };
@@ -102,12 +102,12 @@ const testConnection = async () => {
         <!-- Verifier Name -->
         <div>
           <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
-            Tên cổng / Thiết bị soát vé
+            Người soát vé
           </label>
           <input
             v-model="verifierName"
             type="text"
-            placeholder="Ví dụ: Cổng Chính 1, Cổng VIP, Tình nguyện viên A"
+            placeholder="Ví dụ:Tình nguyện viên A"
             class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-500 font-medium text-xs sm:text-sm"
           />
           <span class="text-[11px] text-stone-400 mt-0.5 block">
@@ -116,7 +116,7 @@ const testConnection = async () => {
         </div>
 
         <!-- Google Apps Script URL (Configured in Code) -->
-        <div class="bg-stone-50 p-3.5 rounded-2xl border border-stone-200 space-y-2">
+        <!-- <div class="bg-stone-50 p-3.5 rounded-2xl border border-stone-200 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
               <FileCode class="w-4 h-4 text-amber-600" />
@@ -149,20 +149,20 @@ const testConnection = async () => {
             <span v-if="testStatus === 'success'" class="text-xs text-emerald-600 font-bold flex items-center gap-1">
               <Check class="w-3.5 h-3.5" /> Kết nối tốt
             </span>
-          </div>
+          </div> -->
 
           <!-- Test Connection Result Banner -->
-          <div 
+          <!-- <div 
             v-if="testMessage" 
             :class="testStatus === 'error' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'"
             class="p-2.5 rounded-xl border text-xs font-medium"
           >
             {{ testMessage }}
           </div>
-        </div>
+        </div> -->
 
         <!-- Cache Management -->
-        <div class="p-3.5 bg-stone-50 border border-stone-200 rounded-2xl flex items-center justify-between gap-3">
+        <!-- <div class="p-3.5 bg-stone-50 border border-stone-200 rounded-2xl flex items-center justify-between gap-3">
           <div>
             <span class="font-bold text-stone-800 text-xs block">Xóa bộ nhớ đệm (Cache máy)</span>
             <span class="text-[11px] text-stone-500">Xóa sạch danh sách cũ đã lưu tạm trên thiết bị để tải mới lại hoàn toàn.</span>
@@ -176,10 +176,10 @@ const testConnection = async () => {
             <Trash2 class="w-3.5 h-3.5 text-red-600" />
             <span>Xóa Cache</span>
           </button>
-        </div>
+        </div> -->
 
         <!-- Quick guide hint -->
-        <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-start gap-2.5">
+        <!-- <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 flex items-start gap-2.5">
           <HelpCircle class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
           <div class="space-y-1">
             <p class="font-bold">Mẹo triển khai Google Apps Script:</p>
@@ -187,8 +187,8 @@ const testConnection = async () => {
               Mã backend nằm trong file <code>backend/Code.gs</code>. Chọn <strong>Deploy &gt; New deployment &gt; Web app (Execute as: Me, Who has access: Anyone)</strong>, sau đó copy URL dán vào <code>src/services/gasService.ts</code>.
             </p>
           </div>
-        </div>
-      </div>
+        </div>  -->
+      </div> 
 
       <!-- Footer Buttons -->
       <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2.5">
