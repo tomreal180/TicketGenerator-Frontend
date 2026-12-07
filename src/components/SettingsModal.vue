@@ -2,12 +2,7 @@
 import { ref } from 'vue';
 import { 
   X, 
-  Settings, 
-  Check, 
-  Globe, 
-  HelpCircle,
-  FileCode,
-  Trash2
+  Settings
 } from 'lucide-vue-next';
 
 const props = defineProps<{
@@ -23,14 +18,14 @@ const emit = defineEmits<{
 }>();
 
 const verifierName = ref(props.initialVerifierName);
-const testStatus = ref<'idle' | 'testing' | 'success' | 'error'>('idle');
-const testMessage = ref('');
+// const testStatus = ref<'idle' | 'testing' | 'success' | 'error'>('idle');
+// const testMessage = ref('');
 
-const handleClearCache = () => {
-  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ bộ nhớ tạm (cache) và làm mới danh sách không?')) {
-    emit('clear-cache');
-  }
-};
+// const handleClearCache = () => {
+//   if (confirm('Bạn có chắc chắn muốn xóa toàn bộ bộ nhớ tạm (cache) và làm mới danh sách không?')) {
+//     emit('clear-cache');
+//   }
+// };
 
 const handleSave = () => {
   emit('save', {
@@ -39,39 +34,39 @@ const handleSave = () => {
   emit('close');
 };
 
-const testConnection = async () => {
-  const url = props.initialGasUrl.trim();
-  if (!url || url.includes('PLACEHOLDER')) {
-    testStatus.value = 'error';
-    testMessage.value = 'Bạn chưa thay đổi URL mặc định trong file src/services/gasService.ts!';
-    return;
-  }
+// const testConnection = async () => {
+//   const url = props.initialGasUrl.trim();
+//   if (!url || url.includes('PLACEHOLDER')) {
+//     testStatus.value = 'error';
+//     testMessage.value = 'Bạn chưa thay đổi URL mặc định trong file src/services/gasService.ts!';
+//     return;
+//   }
 
-  testStatus.value = 'testing';
-  testMessage.value = 'Đang gửi tín hiệu kiểm tra tới Google Apps Script...';
+//   testStatus.value = 'testing';
+//   testMessage.value = 'Đang gửi tín hiệu kiểm tra tới Google Apps Script...';
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify({ action: 'ping' }),
-    });
+//   try {
+//     const res = await fetch(url, {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'text/plain;charset=utf-8',
+//       },
+//       body: JSON.stringify({ action: 'ping' }),
+//     });
 
-    const json = await res.json();
-    if (json.success || json.status === 'ok') {
-      testStatus.value = 'success';
-      testMessage.value = 'Kết nối thành công tới Google Apps Script backend!';
-    } else {
-      testStatus.value = 'success';
-      testMessage.value = 'Máy chủ phản hồi tốt (HTTP ' + res.status + ').';
-    }
-  } catch (err: any) {
-    testStatus.value = 'error';
-    testMessage.value = 'Không thể kết nối. Lưu ý triển khai Web App với quyền "Anyone" (Bất kỳ ai) và kiểm tra lại URL: ' + err.message;
-  }
-};
+//     const json = await res.json();
+//     if (json.success || json.status === 'ok') {
+//       testStatus.value = 'success';
+//       testMessage.value = 'Kết nối thành công tới Google Apps Script backend!';
+//     } else {
+//       testStatus.value = 'success';
+//       testMessage.value = 'Máy chủ phản hồi tốt (HTTP ' + res.status + ').';
+//     }
+//   } catch (err: any) {
+//     testStatus.value = 'error';
+//     testMessage.value = 'Không thể kết nối. Lưu ý triển khai Web App với quyền "Anyone" (Bất kỳ ai) và kiểm tra lại URL: ' + err.message;
+//   }
+// };
 </script>
 
 <template>
